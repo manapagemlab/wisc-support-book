@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WISC-V 特性サポートブック</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fbf3ea;
+      --paper: #fffdf9;
+      --ink: #342b24;
+      --muted: #7d7169;
+      --soft-line: #efd7c5;
+      --orange: #e8834d;
+      --green: #16a05a;
+      --mint: #90ddb6;
+      --teal: #75c8cc;
+      --pink: #f4a5cd;
+      --amber: #f3a51f;
+      --violet: #b68cff;
+      --shadow: 0 10px 28px rgba(117, 78, 45, .08);
+      font-family: "Yu Gothic UI", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, textarea { font: inherit; }
+
+    button { cursor: pointer; }
+
+    .app {
+      width: min(720px, 100%);
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 4px 0 18px;
+    }
+
+    .eyebrow {
+      color: #c9854d;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .brain {
+      color: #e9785a;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .lead {
+      margin: 8px 0 0;
+      color: #62606a;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .notice {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      border: 2px solid #ffd24d;
+      border-radius: 16px;
+      color: #813b00;
+      background: #fffdf6;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.75;
+      margin-bottom: 18px;
+    }
+
+    .notice-icon {
+      color: #ff981f;
+      font-weight: 900;
+      margin-top: 1px;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 2px solid var(--soft-line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .input-card {
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+
+    .ghost-button {
+      border: 0;
+      background: transparent;
+      color: #a69ba1;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .score-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 96px minmax(140px, 1fr) 64px;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 800;
+      min-width: 0;
+    }
+
+    .icon {
+      width: 17px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 5px;
+      accent-color: var(--green);
+    }
+
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      height: 36px;
+      border: 2px solid #e1e4e8;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      text-align: center;
+      font-weight: 800;
+      outline: none;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,.03);
+    }
+
+    input[type="text"] {
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .fsiq-row {
+      display: grid;
+      grid-template-columns: 96px 112px 1fr;
+      gap: 12px;
+      align-items: center;
+      border-top: 1px dashed #ded8d1;
+      padding-top: 12px;
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin: 6px 0 18px;
+    }
+
+    .tab {
+      height: 54px;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      color: #8f8983;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      box-shadow: none;
+    }
+
+    .tab .icon {
+      font-size: 18px;
+      width: auto;
+    }
+
+    .tab.active {
+      background: #fff;
+      border-color: var(--green);
+      color: var(--ink);
+      box-shadow: 0 6px 16px rgba(22, 160, 90, .12);
+    }
+
+    .detail-card {
+      border-color: #a9e3c5;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .detail-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+
+    .title-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .title-row h2 {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .score-badge {
+      min-width: 50px;
+      border: 2px solid currentColor;
+      border-radius: 18px;
+      padding: 8px 8px;
+      text-align: center;
+      font-weight: 900;
+      background: #f8fff8;
+      color: var(--green);
+    }
+
+    .score-badge strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .score-badge span {
+      font-size: 11px;
+    }
+
+    .desc {
+      margin: 0 0 8px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .percentile {
+      margin: 0;
+      color: #8b8a97;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .tier-box {
+      background: #eefaf3;
+      border-radius: 16px;
+      padding: 13px 16px;
+      margin: 12px 0 14px;
+    }
+
+    .tier-box h3 {
+      margin: 0 0 6px;
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .tier-box p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .accordion {
+      display: grid;
+      gap: 10px;
+    }
+
+    details {
+      border: 2px dashed currentColor;
+      border-radius: 18px;
+      background: #fffefa;
+      color: var(--section-color);
+      overflow: hidden;
+    }
+
+    details[open] {
+      background: #fff;
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 900;
+      user-select: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    .summary-icon {
+      color: var(--section-color);
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .chevron {
+      margin-left: auto;
+      color: #aab0ba;
+      transform: rotate(0deg);
+      transition: transform .15s ease;
+    }
+
+    details[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .detail-body {
+      padding: 0 16px 16px;
+      color: var(--ink);
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    li {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+
+    .check {
+      color: var(--orange);
+      font-weight: 900;
+      margin-top: 1px;
+    }
+
+    .scene, .phrase {
+      border-radius: 14px;
+      background: #fbfaf7;
+      padding: 11px 12px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .scene b {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .before {
+      color: #9b514a;
+      text-decoration: line-through;
+      text-decoration-color: #e9aaa3;
+    }
+
+    .after {
+      color: #225f42;
+      font-weight: 800;
+    }
+
+    .phrase.good { background: #fff8e8; color: #714700; }
+    .phrase.bad { background: #fff1f1; color: #883737; }
+
+    .bubble-row {
+      display: flex;
+      align-items: end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .bubble-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffe4d4;
+      display: grid;
+      place-items: center;
+      color: #ea7658;
+      font-size: 18px;
+      flex: 0 0 auto;
+    }
+
+    .bubble {
+      background: #fdeee6;
+      color: #8a4b2e;
+      border-radius: 16px 16px 16px 4px;
+      padding: 12px 16px;
+      width: min(430px, 100%);
+      font-size: 13px;
+      line-height: 1.7;
+      font-weight: 800;
+    }
+
+    .bubble small {
+      display: block;
+      color: #c38e73;
+      margin-bottom: 2px;
+      font-size: 11px;
+    }
+
+    .memo-card {
+      margin-top: 18px;
+      padding: 16px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 96px;
+      resize: vertical;
+      border: 2px solid #e7ddd3;
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      color: var(--ink);
+      line-height: 1.7;
+      outline: none;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    .button {
+      border: 2px solid #ead8c7;
+      background: #fff;
+      color: #6d625a;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .button.primary {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+
+    .footnote {
+      margin: 12px 0 0;
+      color: #8b8078;
+      font-size: 11px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 18px 14px 32px; }
+      h1 { font-size: 23px; }
+      .score-row { grid-template-columns: 84px 1fr 58px; gap: 8px; }
+      .fsiq-row { grid-template-columns: 84px 1fr; }
+      .fsiq-row input[type="text"] { grid-column: 1 / -1; }
+      .tabs { gap: 7px; }
+      .tab { height: 52px; border-radius: 12px; }
+      .detail-top { grid-template-columns: 1fr; }
+      .score-badge { width: 70px; }
+      .actions { justify-content: stretch; }
+      .button { flex: 1; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .app { width: 100%; padding: 0; }
+      .actions, .tabs, input[type="range"], .memo-card { display: none; }
+      .notice, .card { box-shadow: none; break-inside: avoid; }
+      details { break-inside: avoid; }
+      details:not([open]) .detail-body { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div class="eyebrow">おうちでできる関わり方ナビ</div>
+      <h1><span class="brain" aria-hidden="true">🧠</span>WISC-V 特性サポートブック</h1>
+      <p class="lead">検査結果票の5つの数字を入れると、明日から使える声かけと関わり方が見つかります</p>
+    </header>
+
+    <section class="notice">
+      <span class="notice-icon" aria-hidden="true">⚠</span>
+      <span>本ツールは家庭での関わり方のヒントを提供するものです。WISC-V単独で発達障害や知的障害の診断はできず、医師・心理士による検査結果の解釈や診断に代わるものではありません。気になることは検査を受けた機関や主治医にご相談ください。</span>
+    </section>
+
+    <section class="card input-card" aria-labelledby="inputTitle">
+      <div class="card-head">
+        <h2 id="inputTitle">指標得点を入力（40〜160）</h2>
+        <button class="ghost-button" id="resetBtn" type="button">↻ リセット</button>
+      </div>
+      <div class="score-list" id="scoreInputs"></div>
+      <div class="fsiq-row">
+        <div class="score-name"><span class="icon">🌐</span>FSIQ（任意）</div>
+        <input id="fsiq" type="number" min="40" max="160" placeholder="例 98" aria-label="FSIQ">
+        <input id="caseTitle" type="text" placeholder="メモ名（任意）" aria-label="メモ名">
+      </div>
+    </section>
+
+    <nav class="tabs" id="tabs" aria-label="指標の切り替え"></nav>
+    <section class="card detail-card" id="detail" aria-live="polite"></section>
+
+    <section class="card memo-card">
+      <h2>共有メモ</h2>
+      <p class="lead">家庭・学校で共有したい観察、うまくいった支援、次に試すことを書けます。</p>
+      <textarea id="notes"></textarea>
+      <div class="actions">
+        <button class="button" id="exportBtn" type="button">JSON保存</button>
+        <button class="button primary" id="printBtn" type="button">印刷</button>
+      </div>
+    </section>
+
+    <section class="notice" style="margin-top:18px">
+      <span class="notice-icon" aria-hidden="true">⚠</span>
+      <span>入力内容はこのブラウザに自動保存されます。共有する前に個人情報が含まれていないか確認してください。</span>
+    </section>
+    <p class="footnote">localStorage に保存されます。リセットで入力内容を消去できます。</p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "wisc-support-book-v3";
+    const ORDER = ["vci", "vsi", "fri", "wmi", "psi"];
+    const DEFAULT_SCORES = { vci: 100, vsi: 100, fri: 100, wmi: 100, psi: 100 };
+
+    const INFO = {
+      vci: {
+        label: "言語理解",
+        short: "言語理解",
+        code: "VCI",
+        icon: "💬",
+        color: "#9dddbd",
+        rangeColor: "#16a05a",
+        one: "言葉を理解し、言葉で考え、言葉で伝える力",
+        desc: "知っている言葉の量、言葉の意味を理解する力、言葉で筋道立てて説明する力です。",
+        low: {
+          title: "言葉にするまでの時間を支える関わり方",
+          background: "頭の中では分かっていても、言葉へ変換するところで負荷が高くなりやすい状態です。説明は短く区切り、絵・写真・実物を添えると理解しやすくなります。",
+          plan: ["月・水・金：指示は「1文・1動作」に区切って伝える", "火・木：絵カードや実物で新しい言葉を5分だけ確認する", "毎日：答えを急がせず、待つ時間を先に伝える", "週末：絵本や動画の内容を、簡単な言葉で一緒に振り返る"],
+          scenes: [
+            ["朝の準備", "歯みがきして着替えてカバン持って早く", "「歯みがき」できたら「着替え」。1つずつ確認する"],
+            ["宿題", "文章をそのまま読ませて理解を求める", "図や具体物を使って、何を聞かれているか一緒に確認する"],
+            ["休日", "好きに遊んでいいよ", "公園に行く？家で遊ぶ？など、具体的な選択肢を出す"]
+          ],
+          praise: ["今の言い方、ちゃんと伝わったよ", "ゆっくりでいいから、自分の言葉で教えて", "その一言で十分分かったよ"],
+          ng: [["さっき説明したでしょ", "処理に時間がかかる特性を責める形になりやすい"], ["なんで分からないの？", "分からなさではなく、言葉への変換で詰まっている可能性がある"]],
+          extend: ["絵本の読み聞かせを毎日5分続ける", "一日の出来事を一言日記にする", "言葉カードゲームで語彙を楽しく増やす"],
+          failure: "今日は言葉が出てこなかっただけ。また今度ゆっくり話してみよう"
+        },
+        mid: {
+          title: "得意へ育てる関わり方",
+          background: "言語理解は年齢相応に育っており、特別な弱さも目立った強さもない安定した土台の状態です。ここからは意識的に言葉を使う機会を増やすことで、平均から得意な領域へじっくり引き上げていける伸びしろの大きい時期です。",
+          plan: ["週2回：家庭に「今日のニュース」を1分で説明してもらう時間を作る", "週1回：新しい言葉を1つ、意味を一緒に調べて実際に使ってみる", "毎日：読んだ本や見た動画の感想を一言でも言葉にしてもらう", "週末：家族会議で本人の意見を発表する機会を作る"],
+          scenes: [
+            ["朝の準備", "会話をせずに準備だけ進める", "今日の予定を短く教えてもらう時間に変える"],
+            ["宿題", "答えだけを確認して終わる", "どうやって考えたかを一言添えてもらう"],
+            ["休日", "会話が一方通行になりがち", "旅行のしおり作りや家族への感想共有を任せる"]
+          ],
+          praise: ["その言い方、分かりやすかったよ", "自分の言葉で説明できたね", "新しい言葉、うまく使えるようになったね"],
+          ng: [["別に説明しなくていいよ", "言語化する練習機会を奪ってしまう"], ["普通だね", "伸びしろのある力を過小評価してしまう"]],
+          extend: ["図書館通いを習慣化する", "短い作文や日記を週1回続ける", "ごっこ遊びやディベートごっこを取り入れる"],
+          failure: "今回は言葉が出てこなかっただけ。また今度ゆっくり話してみよう"
+        },
+        high: {
+          title: "強みを活かす関わり方",
+          background: "言葉で理解し説明する力が強みになりやすい状態です。読書、発表、要約、説明係など、力を自然に使える役割を作ると自信につながります。",
+          plan: ["家族の中で説明係や要約係を任せる", "読んだ本の内容を誰かに紹介してもらう", "難しい言葉を使った会話や調べ学習を用意する", "できるから当然にせず、努力の過程を認める"],
+          scenes: [
+            ["朝の準備", "親が全部管理する", "今日の準備で大事なことを本人に説明してもらう"],
+            ["宿題", "答え合わせだけで終わる", "どうしてその答えになったか説明してもらう"],
+            ["休日", "特に役割を作らない", "しおり作成、家族会議の進行、読み聞かせ係を任せる"]
+          ],
+          praise: ["その説明、すごく分かりやすかったよ", "言葉の使い方が上手だね", "その考え方、みんなに伝わりやすかったよ"],
+          ng: [["あなたなら簡単でしょ", "得意さがプレッシャーに変わりやすい"], ["いつもできるのに今日はなぜできないの", "失敗を過度に問題視してしまう"]],
+          extend: ["読書クラブや読み聞かせボランティア", "スピーチ、作文、日記", "言葉遊びや百人一首"],
+          failure: "今日は少し言葉が出てこなかっただけ。いつもちゃんと説明できているよ"
+        }
+      },
+      vsi: {
+        label: "視空間",
+        short: "視空間",
+        code: "VSI",
+        icon: "🧩",
+        color: "#cdeaa2",
+        rangeColor: "#16a05a",
+        one: "形や位置関係を見て、組み立てて考える力",
+        desc: "図形、積み木、地図、ノートの配置、作図、工作などに関わります。",
+        low: {
+          title: "見える手がかりを増やす関わり方",
+          background: "位置関係や形の把握に時間がかかりやすい状態です。場所のラベル、完成見本、広めの余白が助けになります。",
+          plan: ["持ち物の場所に写真ラベルを貼る", "ノートはマス目が大きいものを使う", "初めての場所は地図や目印を一緒に確認する", "工作や作図は完成見本を近くに置く"],
+          scenes: [["片付け", "自分で棚に戻してね", "写真ラベルを見ながら一緒に戻す"], ["作図", "よく見て同じに描いて", "大きいマス目や下書き線を使う"], ["外出", "あっちだよ", "目印になる建物を一緒に確認する"]],
+          praise: ["ゆっくり見比べて見つけられたね", "写真を見て思い出せたね"],
+          ng: [["なんでそこにぶつかるの", "空間把握の苦手さを責める言葉になりやすい"], ["いつも同じところで間違えるね", "繰り返しの失敗を本人のせいに感じさせやすい"]],
+          extend: ["簡単なジグソーパズル", "積み木やブロック", "絵合わせゲーム"],
+          failure: "ここ、難しいよね。一緒に場所を確認しよう"
+        },
+        mid: {
+          title: "図や具体物で伸ばす関わり方",
+          background: "日常的な視空間処理は安定しています。図形、工作、パズル、地図などに楽しく触れることで応用しやすくなります。",
+          plan: ["週2回：ブロックや工作の時間を作る", "週1回：地図を見ながら目的地までの道を確認する", "月1回：パズルや模型づくりに取り組む", "学習では図や表を使って内容を整理する"],
+          scenes: [["宿題", "文章だけで説明する", "図にして考える"], ["外出", "口頭だけで道順を伝える", "地図で現在地と目的地を確認する"], ["遊び", "完成だけを見る", "組み立て方や工夫を認める"]],
+          praise: ["図にすると分かりやすくなったね", "形をよく見て組み立てられたね"],
+          ng: [["見れば分かるでしょ", "見ることにも個人差がある"], ["適当に置けばいいよ", "空間的な工夫の機会を逃してしまう"]],
+          extend: ["ブロック遊び", "地図づくり", "工作、折り紙、模型"],
+          failure: "見本を見ながら進めて大丈夫"
+        },
+        high: {
+          title: "視覚的な強みを活かす関わり方",
+          background: "形や空間の把握が強みになりやすい状態です。図解、設計、模型、地図、理科的な観察で力を発揮しやすくなります。",
+          plan: ["学習内容を図解してもらう", "模型や工作、地図づくりを任せる", "説明を図で表す機会を作る", "速さではなく工夫を認める"],
+          scenes: [["宿題", "答えだけを見る", "図で説明してもらう"], ["休日", "特に役割を作らない", "道案内や配置係を任せる"], ["制作", "親が手順を決める", "設計やレイアウトを本人に任せる"]],
+          praise: ["その図、とても整理されているね", "見て考える力がよく出ているよ"],
+          ng: [["見れば全部分かるでしょ", "得意さへの過度な期待になる"], ["早く作れるはずでしょ", "強みを急かす材料にしない"]],
+          extend: ["模型、工作、地図づくり", "図鑑、観察記録", "建築やデザイン系の遊び"],
+          failure: "今回は見え方が難しかっただけ。見本を変えて試そう"
+        }
+      },
+      fri: {
+        label: "流動性推理",
+        short: "流動性推理",
+        code: "FRI",
+        icon: "🧠",
+        color: "#f4a5cd",
+        rangeColor: "#179a96",
+        one: "初めて見る問題のルールや関係を見つけて考える力",
+        desc: "規則性、数量の関係、仮説を立てる力、問題解決に関わります。",
+        low: {
+          title: "考え方の足場を作る関わり方",
+          background: "初めての課題で、どこに注目すればよいか迷いやすい状態です。例題、手順、選択肢を出すと考え始めやすくなります。",
+          plan: ["最初に似た例題を一緒に解く", "何が同じ？何が違う？と注目点を示す", "手順カードを使って解き方を見える化する", "間違いを責めず次の試し方を一緒に考える"],
+          scenes: [["算数", "考えれば分かるでしょ", "どこを見るか一緒に探す"], ["ゲーム", "負けた理由を責める", "次の作戦を1つ考える"], ["宿題", "いきなり本題に入る", "例題を1つ見てから始める"]],
+          praise: ["このやり方を試したことが大事だよ", "どこを見るか見つけられたね"],
+          ng: [["考えれば分かるでしょ", "考え始める足場が不足している可能性がある"], ["どうして思いつかないの", "推理の不安を強めやすい"]],
+          extend: ["規則性探しゲーム", "簡単なパズル", "選択肢から理由を選ぶ練習"],
+          failure: "今回は難しかったね。次は見る場所を一緒に決めよう"
+        },
+        mid: {
+          title: "考えた過程を言葉にする関わり方",
+          background: "推理の力は安定しています。答えだけでなく、どう考えたかを振り返ることで応用力が育ちます。",
+          plan: ["解いた後に考え方を一言で説明する", "別の解き方があるか一緒に探す", "算数や理科で予想してから試す", "ゲームやパズルで規則性を見つける"],
+          scenes: [["宿題", "丸つけだけで終わる", "どう考えたか一言で説明する"], ["遊び", "勝ち負けだけを見る", "作戦を話し合う"], ["学習", "答えを急ぐ", "予想してから試す"]],
+          praise: ["その考え方、次にも使えそうだね", "理由まで言えたのがいいね"],
+          ng: [["答えが合えばいいよ", "考え方を育てる機会が減る"], ["深く考えなくていい", "推理の伸びしろを止めやすい"]],
+          extend: ["パズル、ボードゲーム", "理科の予想実験", "なぞなぞ作り"],
+          failure: "今回は考え方を探している途中だったね。また試そう"
+        },
+        high: {
+          title: "難問への挑戦を調整する関わり方",
+          background: "新しい問題の関係性を見つける力が強みになりやすい状態です。難問や探究課題で伸びますが、完璧主義や説明不足には注意します。",
+          plan: ["発展問題や探究課題を用意する", "答えだけでなく説明役も任せる", "失敗したときの次の仮説を考える", "難しい課題を常に求めすぎない"],
+          scenes: [["宿題", "簡単な反復だけで終わる", "発展問題を1問選ぶ"], ["失敗", "できるはずなのに", "次の仮説を考える"], ["会話", "結論だけを聞く", "考えた筋道も聞く"]],
+          praise: ["その仮説は面白いね。試してみよう", "難しい問題に向き合った過程がよかったよ"],
+          ng: [["できる子なんだから失敗しないで", "挑戦への不安を強める"], ["簡単すぎるでしょ", "興味や疲れを無視しやすい"]],
+          extend: ["探究学習", "プログラミング", "戦略ゲーム、科学実験"],
+          failure: "難しい問題だったね。次の仮説を一緒に考えよう"
+        }
+      },
+      wmi: {
+        label: "WMI",
+        short: "WMI",
+        code: "WMI",
+        icon: "📝",
+        color: "#f2cfc7",
+        rangeColor: "#d99200",
+        one: "聞いたことや見たことを一時的に覚え、操作する力",
+        desc: "口頭指示、暗算、板書、忘れ物、複数手順の作業に関わります。",
+        low: {
+          title: "覚えておく量を減らす関わり方",
+          background: "情報を一時的に保持しながら作業する負荷が高くなりやすい状態です。メモ、チェックリスト、短い指示が有効です。",
+          plan: ["指示は短く区切って1つずつ確認する", "やることリストを見える場所に置く", "口頭だけでなく紙や画面に残す", "暗算より筆算やメモを使う"],
+          scenes: [["朝", "全部覚えて動いて", "次の1つだけ確認する"], ["宿題", "頭の中で計算して", "メモや途中式を使う"], ["持ち物", "忘れないでね", "チェックリストを見て確認する"]],
+          praise: ["忘れない工夫を使えたね", "次の1つを確認できたね"],
+          ng: [["ちゃんと覚えておいて", "覚える量への負荷を見落としやすい"], ["何回言わせるの", "記憶の苦手さを責める形になりやすい"]],
+          extend: ["持ち物チェック表", "復唱ゲーム", "メモを取る練習"],
+          failure: "忘れない工夫を使えば大丈夫。次の1つだけ確認しよう"
+        },
+        mid: {
+          title: "確認の習慣を育てる関わり方",
+          background: "日常的な記憶操作は安定しています。自分で確認する習慣を作ると、忙しい場面でもミスを減らしやすくなります。",
+          plan: ["出発前チェックを本人と作る", "聞いた指示を短く復唱してもらう", "宿題や持ち物を同じ場所で確認する", "複数手順の作業は番号をつける"],
+          scenes: [["朝", "親が全部確認する", "本人がチェック表を見る"], ["宿題", "やった？だけ聞く", "何からやるか番号をつける"], ["会話", "長く説明する", "短く区切って復唱する"]],
+          praise: ["自分で確認できたね", "復唱したから抜けが減ったね"],
+          ng: [["覚えていて当然", "確認の習慣が育ちにくい"], ["メモしなくてもいいよ", "補助方略を使いにくくする"]],
+          extend: ["チェックリスト作り", "予定表", "手順カード"],
+          failure: "抜けたところを見つけられたね。次は確認のタイミングを変えよう"
+        },
+        high: {
+          title: "頭の中で扱える強みを活かす関わり方",
+          background: "情報を保持しながら操作する力が強みになりやすい状態です。暗算、説明、作戦づくりで力を発揮できますが、周囲との差にいら立つこともあります。",
+          plan: ["暗算や作戦を説明する役割を作る", "複数条件の課題に挑戦する", "人に説明するときは手順を省略しないよう促す", "速さだけで評価しない"],
+          scenes: [["学習", "答えだけ言わせる", "頭の中の手順を説明してもらう"], ["遊び", "作戦を任せきりにする", "みんなに分かる説明も任せる"], ["家庭", "全部覚えられる前提にする", "疲れている日はメモも使う"]],
+          praise: ["頭の中で整理できているね", "手順を言葉にできるともっと伝わるよ"],
+          ng: [["覚えられるなら全部任せるね", "強みに負荷をかけすぎる"], ["みんなも同じ速さでできるでしょ", "周囲との差を責める形になりやすい"]],
+          extend: ["暗算ゲーム", "作戦会議", "説明係"],
+          failure: "今日は頭の中で抱える量が多かったね。書き出してみよう"
+        }
+      },
+      psi: {
+        label: "処理速度",
+        short: "処理速度",
+        code: "PSI",
+        icon: "⚡",
+        color: "#ffbd83",
+        rangeColor: "#16a05a",
+        one: "見た情報を正確に、素早く処理する力",
+        desc: "書字、板書、単純作業、時間制限のある課題に関わります。",
+        low: {
+          title: "速さより正確さを守る関わり方",
+          background: "時間制限や書く量が多い課題で負荷が高くなりやすい状態です。量を調整し、時間の見通しを示すと取り組みやすくなります。",
+          plan: ["板書量を減らし、プリントや写真を使う", "タイマーで残り時間を見える化する", "宿題量を相談して調整する", "急がせるより区切りを作る"],
+          scenes: [["宿題", "もっと早くして", "まずここまで終われば大丈夫"], ["学校", "全部写して", "プリントや写真で補助する"], ["朝", "急いで", "あと5分で靴下まで、など区切る"]],
+          praise: ["丁寧にできているね。時間は調整しよう", "まずここまで終われば大丈夫"],
+          ng: [["もっと早くして", "焦りが強まり正確さも落ちやすい"], ["遅いからだめ", "速さだけで価値づけてしまう"]],
+          extend: ["タイマー練習", "短い書字課題", "作業量を見える化する表"],
+          failure: "今日は急ぐのが難しかったね。ゆっくりでも大丈夫だったよ"
+        },
+        mid: {
+          title: "時間配分を練習する関わり方",
+          background: "処理速度は安定しています。作業量が増える場面では、順番や時間配分を一緒に決めると力を出しやすくなります。",
+          plan: ["課題の前に順番を決める", "5分だけ集中する区切りを作る", "終わった量を見える化する", "焦ったときの深呼吸や確認を決める"],
+          scenes: [["宿題", "最後まで一気にやる", "5分区切りで進める"], ["朝", "全部同時に急ぐ", "順番を決めて動く"], ["作業", "終わりだけ見る", "できた量を見える化する"]],
+          praise: ["時間を見ながら進められたね", "丁寧さと速さのバランスがよかったよ"],
+          ng: [["普通の速さだね", "努力や工夫が見えにくくなる"], ["もっと詰めればできるでしょ", "余裕を削りすぎる"]],
+          extend: ["タイピング練習", "リズム遊び", "短時間チャレンジ"],
+          failure: "今回は時間がかかっただけ。進め方はよかったよ"
+        },
+        high: {
+          title: "速さを強みにしつつ雑さを防ぐ関わり方",
+          background: "単純な視覚情報を素早く処理する力が強みになりやすい状態です。作業係やタイムトライアルで力を活かせますが、見直しの習慣も大切です。",
+          plan: ["短時間で片付ける役割を任せる", "終わったら1分見直す習慣を作る", "速さだけでなく正確さも評価する", "待ち時間に追加の選択課題を用意する"],
+          scenes: [["宿題", "早く終わったら終わり", "1分見直してから完了"], ["家庭", "全部急いでやらせる", "速くできる役割を1つ任せる"], ["失敗", "速いのに間違えた", "見直しポイントを決める"]],
+          praise: ["速いだけでなく見直しまでできたね", "効率よく動けるのは強みだね"],
+          ng: [["速いならもっと全部やって", "強みに負荷をかけすぎる"], ["急げば何でもできるでしょ", "正確さや疲れを見落としやすい"]],
+          extend: ["タイムトライアル", "タイピングゲーム", "リズム系スポーツ"],
+          failure: "今日は急ぎすぎたかな。速さもすごいけど、ゆっくりでも大丈夫"
+        }
+      }
+    };
+
+    let state = {
+      scores: { vci: 97, vsi: 100, fri: 113, wmi: 88, psi: 96 },
+      fsiq: 98,
+      title: "",
+      notes: "",
+      active: "vci"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const clamp = (value) => Math.max(40, Math.min(160, Number.parseInt(value, 10) || 100));
+
+    function classify(score) {
+      if (score >= 130) return { label: "非常に高い", color: "#7c3aed" };
+      if (score >= 120) return { label: "高い", color: "#2563eb" };
+      if (score >= 110) return { label: "平均の上", color: "#0d9488" };
+      if (score >= 90) return { label: "平均", color: "#16a05a" };
+      if (score >= 80) return { label: "平均の下", color: "#d99200" };
+      if (score >= 70) return { label: "低い", color: "#ea580c" };
+      return { label: "非常に低い", color: "#dc2626" };
+    }
+
+    function tierOf(score) {
+      if (score >= 115) return "high";
+      if (score >= 90) return "mid";
+      return "low";
+    }
+
+    function normalCdf(z) {
+      const t = 1 / (1 + 0.2316419 * Math.abs(z));
+      const d = 0.3989423 * Math.exp((-z * z) / 2);
+      let p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+      if (z > 0) p = 1 - p;
+      return p;
+    }
+
+    function percentile(score) {
+      const p = normalCdf((score - 100) / 15) * 100;
+      return Math.max(0.1, Math.min(99.9, p)).toFixed(1);
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function load() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && saved.scores) {
+          state = { ...state, ...saved, scores: { ...state.scores, ...saved.scores } };
+        }
+      } catch {}
+    }
+
+    function renderInputs() {
+      $("scoreInputs").innerHTML = ORDER.map((key) => {
+        const item = INFO[key];
+        const score = state.scores[key];
+        const cls = classify(score);
+        return `
+          <div class="score-row">
+            <label class="score-name" for="${key}Num"><span class="icon">${item.icon}</span>${item.short}</label>
+            <input id="${key}Range" type="range" min="40" max="160" value="${score}" aria-label="${item.label}" style="accent-color:${item.rangeColor}">
+            <input id="${key}Num" type="number" min="40" max="160" value="${score}" aria-label="${item.label}の得点" style="color:${cls.color}">
+          </div>
+        `;
+      }).join("");
+
+      ORDER.forEach((key) => {
+        const sync = (value) => {
+          state.scores[key] = clamp(value);
+          save();
+          render();
+        };
+        $(`${key}Range`).addEventListener("input", (event) => sync(event.target.value));
+        $(`${key}Num`).addEventListener("input", (event) => sync(event.target.value));
+      });
+    }
+
+    function renderTabs() {
+      $("tabs").innerHTML = ORDER.map((key) => {
+        const item = INFO[key];
+        const active = key === state.active;
+        return `
+          <button class="tab ${active ? "active" : ""}" type="button" data-key="${key}" style="${active ? `border-color:${item.rangeColor};` : ""}">
+            <span class="icon">${item.icon}</span>
+            <span>${item.short}</span>
+          </button>
+        `;
+      }).join("");
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.active = tab.dataset.key;
+          save();
+          render();
+        });
+      });
+    }
+
+    function section(title, icon, color, body, open = false) {
+      return `
+        <details ${open ? "open" : ""} style="--section-color:${color}">
+          <summary><span class="summary-icon">${icon}</span>${title}<span class="chevron">⌄</span></summary>
+          <div class="detail-body">${body}</div>
+        </details>
+      `;
+    }
+
+    function renderDetail() {
+      const item = INFO[state.active];
+      const score = state.scores[state.active];
+      const cls = classify(score);
+      const content = item[tierOf(score)];
+      const plan = `<ul>${content.plan.map((x) => `<li><span class="check">◎</span><span>${x}</span></li>`).join("")}</ul>`;
+      const scenes = content.scenes.map((s) => `
+        <div class="scene">
+          <b>${s[0]}</b>
+          <div class="before">Before: ${s[1]}</div>
+          <div class="after">After: ${s[2]}</div>
+        </div>
+      `).join("");
+      const praise = content.praise.map((x) => `<div class="phrase good">${x}</div>`).join("");
+      const ng = content.ng.map((x) => `<div class="phrase bad"><b>${x[0]}</b><br>${x[1]}</div>`).join("");
+      const extend = `<ul>${content.extend.map((x) => `<li><span class="check">♡</span><span>${x}</span></li>`).join("")}</ul>`;
+
+      $("detail").innerHTML = `
+        <div class="detail-top">
+          <div>
+            <div class="title-row"><span class="icon">${item.icon}</span><h2>${item.label} (${item.code})</h2></div>
+            <p class="desc">${item.one}</p>
+            <p class="desc">${item.desc}</p>
+            <p class="percentile">パーセンタイル ${percentile(score)}：同じ年齢の子100人が並んだとき、下から約${Math.round(Number(percentile(score)))}番目の位置です</p>
+          </div>
+          <div class="score-badge" style="color:${cls.color}"><strong>${score}</strong><span>${cls.label}</span></div>
+        </div>
+        <div class="tier-box">
+          <h3>▌ ${content.title}</h3>
+          <p>${content.background}</p>
+        </div>
+        <div class="accordion">
+          ${section("今週からのプラン", "▣", "#f08b70", plan, true)}
+          ${section("場面別 Before → After", "♧", "#75c8cc", scenes)}
+          ${section("こんな風に褒めてあげて", "♢", "#f3a51f", praise)}
+          ${section("つい言いがちなNGワード", "⊘", "#ff9d9d", ng)}
+          ${section("得意分野へ育てる習い事・活動", "♡", "#b68cff", extend)}
+        </div>
+        <div class="bubble-row">
+          <div class="bubble-avatar" aria-hidden="true">♡</div>
+          <div class="bubble"><small>うまくいかなかった日は、このひとこと</small>「${content.failure}」</div>
+        </div>
+      `;
+    }
+
+    function syncStaticInputs() {
+      $("fsiq").value = state.fsiq ?? "";
+      $("caseTitle").value = state.title ?? "";
+      $("notes").value = state.notes ?? "";
+    }
+
+    function render() {
+      renderInputs();
+      renderTabs();
+      renderDetail();
+      syncStaticInputs();
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const name = (state.title || "wisc-support-book").replace(/[\\/:*?"<>|]/g, "_");
+      link.href = url;
+      link.download = `${name}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    load();
+    render();
+
+    $("fsiq").addEventListener("input", (event) => {
+      state.fsiq = event.target.value === "" ? "" : clamp(event.target.value);
+      save();
+    });
+    $("caseTitle").addEventListener("input", (event) => {
+      state.title = event.target.value;
+      save();
+    });
+    $("notes").addEventListener("input", (event) => {
+      state.notes = event.target.value;
+      save();
+    });
+    $("resetBtn").addEventListener("click", () => {
+      state = { scores: { ...DEFAULT_SCORES }, fsiq: "", title: "", notes: "", active: "vci" };
+      save();
+      render();
+    });
+    $("exportBtn").addEventListener("click", exportJson);
+    $("printBtn").addEventListener("click", () => window.print());
+  </script>
+</body>
+</html>
