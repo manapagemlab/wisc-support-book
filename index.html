@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WISC-V 特性サポートブック</title>
+  <title>WISC 特性サポートブック</title>
   <style>
     :root {
       color-scheme: light;
@@ -145,7 +145,7 @@
 
     .score-row {
       display: grid;
-      grid-template-columns: 96px minmax(140px, 1fr) 64px;
+      grid-template-columns: 132px minmax(120px, 1fr) 64px;
       align-items: center;
       gap: 12px;
     }
@@ -154,9 +154,10 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       min-width: 0;
+      line-height: 1.25;
     }
 
     .icon {
@@ -192,7 +193,7 @@
 
     .fsiq-row {
       display: grid;
-      grid-template-columns: 96px 112px 1fr;
+      grid-template-columns: 132px 112px 1fr;
       gap: 12px;
       align-items: center;
       border-top: 1px dashed #ded8d1;
@@ -208,7 +209,7 @@
     }
 
     .tab {
-      height: 54px;
+      min-height: 62px;
       border: 2px solid transparent;
       border-radius: 14px;
       background: transparent;
@@ -224,6 +225,11 @@
     .tab .icon {
       font-size: 18px;
       width: auto;
+    }
+
+    .tab span:last-child {
+      line-height: 1.2;
+      overflow-wrap: anywhere;
     }
 
     .tab.active {
@@ -506,8 +512,8 @@
     @media (max-width: 640px) {
       .app { padding: 18px 14px 32px; }
       h1 { font-size: 23px; }
-      .score-row { grid-template-columns: 84px 1fr 58px; gap: 8px; }
-      .fsiq-row { grid-template-columns: 84px 1fr; }
+      .score-row { grid-template-columns: 116px 1fr 58px; gap: 8px; }
+      .fsiq-row { grid-template-columns: 116px 1fr; }
       .fsiq-row input[type="text"] { grid-column: 1 / -1; }
       .tabs { gap: 7px; }
       .tab { height: 52px; border-radius: 12px; }
@@ -531,13 +537,13 @@
   <main class="app">
     <header class="hero">
       <div class="eyebrow">おうちでできる関わり方ナビ</div>
-      <h1><span class="brain" aria-hidden="true">🧠</span>WISC-V 特性サポートブック</h1>
-      <p class="lead">検査結果票の5つの数字を入れると、明日から使える声かけと関わり方が見つかります</p>
+      <h1><span class="brain" aria-hidden="true">🧠</span>WISC 特性サポートブック</h1>
+      <p class="lead">検査結果票の指標得点を入れると、明日から使える声かけと関わり方が見つかります</p>
     </header>
 
     <section class="notice">
       <span class="notice-icon" aria-hidden="true">⚠</span>
-      <span>本ツールは家庭での関わり方のヒントを提供するものです。WISC-V単独で発達障害や知的障害の診断はできず、医師・心理士による検査結果の解釈や診断に代わるものではありません。気になることは検査を受けた機関や主治医にご相談ください。</span>
+      <span>本ツールは家庭での関わり方のヒントを提供するものです。WISC-IV・WISC-V単独で発達障害や知的障害の診断はできず、医師・心理士による検査結果の解釈や診断に代わるものではありません。気になることは検査を受けた機関や主治医にご相談ください。</span>
     </section>
 
     <section class="card input-card" aria-labelledby="inputTitle">
@@ -581,7 +587,7 @@
     const INFO = {
       vci: {
         label: "言語理解",
-        short: "言語理解",
+        short: "言語理解(VCI)",
         code: "VCI",
         icon: "💬",
         color: "#9dddbd",
@@ -633,7 +639,7 @@
       },
       vsi: {
         label: "視空間",
-        short: "視空間",
+        short: "視空間(VSI)",
         code: "VSI",
         icon: "🧩",
         color: "#cdeaa2",
@@ -673,7 +679,7 @@
       },
       fri: {
         label: "流動性推理",
-        short: "流動性推理",
+        short: "流動性推理(FRI)",
         code: "FRI",
         icon: "🧠",
         color: "#f4a5cd",
@@ -712,8 +718,8 @@
         }
       },
       wmi: {
-        label: "WMI",
-        short: "WMI",
+        label: "ワーキングメモリ",
+        short: "ワーキングメモリ(WMI)",
         code: "WMI",
         icon: "📝",
         color: "#f2cfc7",
@@ -753,7 +759,7 @@
       },
       psi: {
         label: "処理速度",
-        short: "処理速度",
+        short: "処理速度(PSI)",
         code: "PSI",
         icon: "⚡",
         color: "#ffbd83",
@@ -932,7 +938,7 @@
       $("detail").innerHTML = `
         <div class="detail-top">
           <div>
-            <div class="title-row"><span class="icon">${item.icon}</span><h2>${item.label} (${item.code})</h2></div>
+            <div class="title-row"><span class="icon">${item.icon}</span><h2>${item.label}(${item.code})</h2></div>
             <p class="desc">${item.one}</p>
             <p class="desc">${item.desc}</p>
             <p class="percentile">パーセンタイル ${percentile(score)}：同じ年齢の子100人が並んだとき、下から約${Math.round(Number(percentile(score)))}番目の位置です</p>
