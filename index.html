@@ -802,7 +802,11 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    const clamp = (value) => Math.max(40, Math.min(160, Number.parseInt(value, 10) || 100));
+    const clamp = (value, fallback = 100) => {
+      const parsed = Number.parseInt(value, 10);
+      const score = Number.isNaN(parsed) ? fallback : parsed;
+      return Math.max(40, Math.min(160, score));
+    };
 
     function classify(score) {
       if (score >= 130) return { label: "非常に高い", color: "#7c3aed" };
@@ -861,13 +865,21 @@
       }).join("");
 
       ORDER.forEach((key) => {
-        const sync = (value) => {
-          state.scores[key] = clamp(value);
+        const syncRange = (value) => {
+          state.scores[key] = clamp(value, state.scores[key]);
           save();
           render();
         };
-        $(`${key}Range`).addEventListener("input", (event) => sync(event.target.value));
-        $(`${key}Num`).addEventListener("input", (event) => sync(event.target.value));
+        const commitNumber = (input) => {
+          state.scores[key] = input.value === "" ? state.scores[key] : clamp(input.value, state.scores[key]);
+          save();
+          render();
+        };
+        $(`${key}Range`).addEventListener("input", (event) => syncRange(event.target.value));
+        $(`${key}Num`).addEventListener("keydown", (event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+        });
+        $(`${key}Num`).addEventListener("blur", (event) => commitNumber(event.currentTarget));
       });
     }
 
@@ -973,8 +985,16 @@
     render();
 
     $("fsiq").addEventListener("input", (event) => {
+      state.fsiq = event.target.value;
+      save();
+    });
+    $("fsiq").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") event.currentTarget.blur();
+    });
+    $("fsiq").addEventListener("blur", (event) => {
       state.fsiq = event.target.value === "" ? "" : clamp(event.target.value);
       save();
+      syncStaticInputs();
     });
     $("caseTitle").addEventListener("input", (event) => {
       state.title = event.target.value;
