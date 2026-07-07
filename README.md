@@ -18,14 +18,25 @@ WISC-IV・WISC-Vの検査結果をもとに、家庭や学校で使いやすい�
 
 入力内容はブラウザの `localStorage` に保存されます。
 
-## GitHub Pagesで公開する
+## Vercelで公開する
 
-このフォルダの中身をGitHubリポジトリのルートに置き、`main` ブランチへpushすると、同梱のGitHub Actions workflowでGitHub Pagesへデプロイできます。
+このリポジトリはNext.js App Router構成です。GitHubにpushすると、Vercel連携済みプロジェクトで自動デプロイできます。
 
-初回だけ、GitHubのリポジトリ設定で以下を確認してください。
+## Analytics
 
-- `Settings` → `Pages`
-- `Build and deployment` → `Source` を `GitHub Actions` に設定
+Vercel Web Analytics 用に `@vercel/analytics` を追加し、`app/layout.tsx` で `@vercel/analytics/next` から `Analytics` コンポーネントを読み込んでいます。
+
+```tsx
+{children}
+<Analytics />
+```
+
+## 開発
+
+```bash
+npm install
+npm run build
+```
 
 ## 注意
 
