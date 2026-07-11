@@ -119,6 +119,33 @@
       margin-bottom: 10px;
     }
 
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 14px;
+      padding: 4px;
+      border: 1px solid #f0dfcf;
+      border-radius: 14px;
+      background: #fff8ef;
+    }
+
+    .mode-button {
+      min-height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #8b8078;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .mode-button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(117, 78, 45, .1);
+    }
+
     h2 {
       margin: 0;
       font-size: 16px;
@@ -551,6 +578,10 @@
         <h2 id="inputTitle">指標得点を入力（40〜160）</h2>
         <button class="ghost-button" id="resetBtn" type="button">↻ リセット</button>
       </div>
+      <div class="mode-switch" aria-label="検査版の切り替え">
+        <button class="mode-button" type="button" data-version="wisc5">WISC-V</button>
+        <button class="mode-button" type="button" data-version="wisc4">WISC-IV</button>
+      </div>
       <div class="score-list" id="scoreInputs"></div>
       <div class="fsiq-row">
         <div class="score-name"><span class="icon">🌐</span>FSIQ（任意）</div>
@@ -580,9 +611,12 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "wisc-support-book-v3";
-    const ORDER = ["vci", "vsi", "fri", "wmi", "psi"];
-    const DEFAULT_SCORES = { vci: 100, vsi: 100, fri: 100, wmi: 100, psi: 100 };
+    const STORAGE_KEY = "wisc-support-book-v4";
+    const ORDER_BY_VERSION = {
+      wisc5: ["vci", "vsi", "fri", "wmi", "psi"],
+      wisc4: ["vci", "pri", "wmi", "psi"]
+    };
+    const DEFAULT_SCORES = { vci: 100, vsi: 100, fri: 100, pri: 100, wmi: 100, psi: 100 };
 
     const INFO = {
       vci: {
@@ -717,6 +751,46 @@
           failure: "難しい問題だったね。次の仮説を一緒に考えよう"
         }
       },
+      pri: {
+        label: "知覚推理",
+        short: "知覚推理(PRI)",
+        code: "PRI",
+        icon: "🧩",
+        color: "#d7c4f2",
+        rangeColor: "#7551b8",
+        one: "見た情報から関係やルールを見つけ、図形や新しい問題を考える力",
+        desc: "WISC-IVの知覚推理は、WISC-Vでいう視空間(VSI)と流動性推理(FRI)に近い要素をまとめて見ている指標です。",
+        low: {
+          title: "見て考えるための足場を作る関わり方",
+          background: "形、位置、規則性、新しい問題の関係をつかむところで負荷が高くなりやすい状態です。完成見本、例題、手順カード、具体物を使うと考え始めやすくなります。",
+          plan: ["最初に似た例題を一緒に確認する", "図形や作図は完成見本を近くに置く", "何が同じ？何が違う？と注目点を絞る", "間違いを責めず、次の試し方を一緒に考える"],
+          scenes: [["宿題", "よく見れば分かるでしょ", "見本と比べながら、どこを見るか一緒に探す"], ["パズル", "早く完成させて", "端、色、形など見る順番を決める"], ["算数", "考えれば分かるよ", "例題を1つ見てから本題に入る"]],
+          praise: ["見本を使って確認できたね", "どこを見るか見つけられたのがいいね"],
+          ng: [["なんで見て分からないの", "視覚的な処理や推理の苦手さを責める形になりやすい"], ["考えればできるでしょ", "考え始める手がかり不足を見落としやすい"]],
+          extend: ["ブロック、積み木、ジグソーパズル", "規則性探しゲーム", "地図や図形を使う遊び"],
+          failure: "今日は見る場所が難しかったね。次は見本を使って一緒に試そう"
+        },
+        mid: {
+          title: "図や具体物で考え方を伸ばす関わり方",
+          background: "見て考える力は安定しています。図形、パズル、地図、工作、予想して試す活動を通して、視覚的な整理と推理の力を伸ばしやすい状態です。",
+          plan: ["週2回：パズルやブロックで遊ぶ時間を作る", "週1回：地図を見ながら道順を確認する", "学習では図や表を使って内容を整理する", "解いた後に、どう考えたかを一言で振り返る"],
+          scenes: [["宿題", "答えだけを確認する", "図や考え方も一緒に確認する"], ["外出", "口頭だけで道順を伝える", "地図で現在地と目的地を見る"], ["遊び", "勝ち負けだけを見る", "作戦や見つけた規則を話してもらう"]],
+          praise: ["図にすると分かりやすくなったね", "考え方を説明できたのがいいね"],
+          ng: [["見れば分かるでしょ", "見ることにも個人差がある"], ["答えが合えばいいよ", "考え方を育てる機会が減る"]],
+          extend: ["パズル、ボードゲーム", "工作、折り紙、模型", "理科の予想実験"],
+          failure: "今回は考える場所を探している途中だったね。また試そう"
+        },
+        high: {
+          title: "見て考える強みを役割にする関わり方",
+          background: "形や関係を見つけ、新しい問題を考える力が強みになりやすい状態です。図解、設計、模型、探究課題、作戦づくりなどで力を発揮しやすくなります。",
+          plan: ["学習内容を図解してもらう", "模型、工作、地図づくりを任せる", "難問や探究課題を用意する", "答えだけでなく考えた筋道も聞く"],
+          scenes: [["宿題", "簡単な反復だけで終わる", "発展問題や別解探しを1つ入れる"], ["制作", "親が手順を全部決める", "設計や配置を本人に任せる"], ["説明", "結論だけ聞く", "見つけた関係や作戦も話してもらう"]],
+          praise: ["見て考える力がよく出ているね", "その図や作戦、とても整理されているね"],
+          ng: [["見れば全部分かるでしょ", "得意さへの過度な期待になりやすい"], ["できる子なんだから失敗しないで", "挑戦への不安を強めやすい"]],
+          extend: ["模型、設計、工作", "プログラミング、戦略ゲーム", "科学実験、探究学習"],
+          failure: "難しい見方が必要だったね。別の角度からもう一度試そう"
+        }
+      },
       wmi: {
         label: "ワーキングメモリ",
         short: "ワーキングメモリ(WMI)",
@@ -800,7 +874,8 @@
     };
 
     let state = {
-      scores: { vci: 97, vsi: 100, fri: 113, wmi: 88, psi: 96 },
+      version: "wisc5",
+      scores: { vci: 97, vsi: 100, fri: 113, pri: 100, wmi: 88, psi: 96 },
       fsiq: 98,
       title: "",
       notes: "",
@@ -813,6 +888,15 @@
       const score = Number.isNaN(parsed) ? fallback : parsed;
       return Math.max(40, Math.min(160, score));
     };
+
+    function currentOrder() {
+      return ORDER_BY_VERSION[state.version] || ORDER_BY_VERSION.wisc5;
+    }
+
+    function ensureActiveIndex() {
+      const order = currentOrder();
+      if (!order.includes(state.active)) state.active = order[0];
+    }
 
     function classify(score) {
       if (score >= 130) return { label: "非常に高い", color: "#7c3aed" };
@@ -852,12 +936,14 @@
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (saved && saved.scores) {
           state = { ...state, ...saved, scores: { ...state.scores, ...saved.scores } };
+          if (!ORDER_BY_VERSION[state.version]) state.version = "wisc5";
+          ensureActiveIndex();
         }
       } catch {}
     }
 
     function renderInputs() {
-      $("scoreInputs").innerHTML = ORDER.map((key) => {
+      $("scoreInputs").innerHTML = currentOrder().map((key) => {
         const item = INFO[key];
         const score = state.scores[key];
         const cls = classify(score);
@@ -870,7 +956,7 @@
         `;
       }).join("");
 
-      ORDER.forEach((key) => {
+      currentOrder().forEach((key) => {
         const syncRange = (value) => {
           state.scores[key] = clamp(value, state.scores[key]);
           save();
@@ -890,7 +976,7 @@
     }
 
     function renderTabs() {
-      $("tabs").innerHTML = ORDER.map((key) => {
+      $("tabs").innerHTML = currentOrder().map((key) => {
         const item = INFO[key];
         const active = key === state.active;
         return `
@@ -906,6 +992,14 @@
           save();
           render();
         });
+      });
+    }
+
+    function syncVersionButtons() {
+      document.querySelectorAll("[data-version]").forEach((button) => {
+        const active = button.dataset.version === state.version;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
       });
     }
 
@@ -970,10 +1064,12 @@
     }
 
     function render() {
+      ensureActiveIndex();
       renderInputs();
       renderTabs();
       renderDetail();
       syncStaticInputs();
+      syncVersionButtons();
     }
 
     function exportJson() {
@@ -1010,8 +1106,17 @@
       state.notes = event.target.value;
       save();
     });
+    document.querySelectorAll("[data-version]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.version = button.dataset.version;
+        ensureActiveIndex();
+        save();
+        render();
+      });
+    });
     $("resetBtn").addEventListener("click", () => {
-      state = { scores: { ...DEFAULT_SCORES }, fsiq: "", title: "", notes: "", active: "vci" };
+      const version = state.version;
+      state = { version, scores: { ...DEFAULT_SCORES }, fsiq: "", title: "", notes: "", active: ORDER_BY_VERSION[version][0] };
       save();
       render();
     });
